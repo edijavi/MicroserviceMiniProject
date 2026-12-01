@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using OrderApi.Data;
 using SharedModels;
-using RestSharp;
 using EasyNetQ;
 using OrderApi.Infrastructure;
 
@@ -55,16 +54,14 @@ namespace OrderApi.Controllers
             // Get the Product from Product API
 			var orderedProduct = productServiceGateway.Get(order.ProductId);
 
+            if (orderedProduct == null)
+            {
+                return NotFound();
+            }
+
             if (order.Quantity <= orderedProduct.ItemsInStock - orderedProduct.ItemsReserved)
             {
-                /*
-				// reduce the number of items in stock for the ordered product,
-                // and create a new order.
-                orderedProduct.ItemsReserved += order.Quantity;
-                var updateRequest = new RestRequest(orderedProduct.Id.ToString(), Method.PUT);
-                updateRequest.AddJsonBody(orderedProduct);
-                var updateResponse = c.Execute(updateRequest);
-				*/
+
 			
 				try
 					{

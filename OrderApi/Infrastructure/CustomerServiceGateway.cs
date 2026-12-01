@@ -1,28 +1,31 @@
-﻿using System;
-using RestSharp;
+using System;
+using System.Net.Http;
+using Newtonsoft.Json;
 using SharedModels;
 
 namespace OrderApi.Infrastructure
 {
     public class CustomerServiceGateway : IServiceGateway<Customer>
     {
-        Uri customerServiceBaseUrl;
+        private static readonly HttpClient Client = new HttpClient();
+        private readonly Uri customerServiceBaseUrl;
 
         public CustomerServiceGateway(Uri baseUrl)
         {
-            customerServiceBaseUrl = baseUrl;
         }
 
         public Customer Get(int id)
         {
-            RestClient c = new RestClient();
-            c.BaseUrl = customerServiceBaseUrl;
-
-            var request = new RestRequest(id.ToString(), Method.GET);
-            var response = c.Execute<Customer>(request);
-
-            var customer = response.Data;
-            return customer;
+            var url = new Uri(customerServiceBaseUrl.AbsoluteUri.TrimEnd('/') + "/" + id);
+            using (var response = Client.GetAsync(url).GetAwaiter().GetResult())
+            {
+                if (!response.IsSuccessStatusCode)
+                {
+                    return null;
+                }
+                var json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                return JsonConvert.DeserializeObject<Customer>(json);
+            }
         }
     }
 }
